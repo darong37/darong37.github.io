@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta name="publish-date" content="2026-12-14">
+<meta name="robots" content="noindex">
+<meta name="published" content="2026-12-14 15:35:15">
+<meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>ジャッカード係数による閾値の自動検出（検討資料）</title><style>
+*{box-sizing:border-box}body{margin:0;background:#e8edf2;color:#243447;font:16px/1.85 "Hiragino Sans","Noto Sans CJK JP",Meiryo,sans-serif}
+main{max-width:1000px;margin:32px auto;padding:52px 64px 64px;background:white;box-shadow:0 3px 18px #20354b18}
+h1{font-size:30px;line-height:1.45;color:#163b59;margin:12px 0 8px}.subtitle{font-size:18px;color:#536779;margin:0 0 30px}
+h2{font-size:23px;color:#163b59;border-bottom:2px solid #d6e1eb;padding-bottom:9px;margin:40px 0 18px}h3{font-size:19px;color:#163b59;margin-top:26px}
+p{margin:12px 0 16px}a{color:#175b91;overflow-wrap:anywhere}small{color:#536779}
+blockquote{margin:18px 0;padding:12px 20px;background:#f4f7fa;border-left:3px solid #3979c9}blockquote p{margin:6px 0}
+.toc{padding:12px 0 30px;border-bottom:1px solid #d6e1eb;margin-bottom:42px}.toc h2{margin-top:0}
+.toc ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;column-gap:32px;row-gap:4px}.toc ul ul{display:none}
+.toc a{display:block;text-decoration:none;padding:5px 0;border-bottom:1px solid #e9eef3;font-size:15px}
+math[display="block"]{display:block;margin:18px 0;padding:14px 20px;background:#f4f7fa;border-left:3px solid #3979c9;font-size:19px;overflow-x:auto}
+menclose{display:inline-block;border:1.5px solid #3979c9;padding:4px 10px;border-radius:3px}
+math[display="block"] mtd{math-style:normal}
+math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",serif}
+@media (max-width:700px){main{margin:0;padding:24px 16px}.toc ul{grid-template-columns:1fr}}
+@page{size:A4 portrait;margin:17mm 16mm}@media print{body{background:white;font-size:10pt;line-height:1.65}main{max-width:none;margin:0;padding:0;box-shadow:none}h2,h3{break-after:avoid}math[display="block"],blockquote{break-inside:avoid}}
+</style></head><body><main><small>検討資料　更新日 2026-12-14</small>
+<h1
+id="検討資料採用未決定ジャッカード係数による閾値の自動検出">【検討資料・採用未決定】ジャッカード係数による閾値の自動検出</h1>
+<p class="subtitle">
+大津法の適用上の論点と、二階差分を用いた候補モデルの整理
+</p>
+<section class="toc"><h2>目次</h2><ul>
+<li><a href="#検討する課題とこの資料の範囲"
+id="toc-検討する課題とこの資料の範囲">1.
+検討する課題と、この資料の範囲</a></li>
+<li><a href="#想定するクラスター抽出のモデル"
+id="toc-想定するクラスター抽出のモデル">2.
+想定するクラスター抽出のモデル</a></li>
+<li><a href="#大津法をそのまま使うとなぜ目的がずれるのか"
+id="toc-大津法をそのまま使うとなぜ目的がずれるのか">3.
+大津法をそのまま使うと、なぜ目的がずれるのか</a></li>
+<li><a href="#二階差分で落ち方の変化を測る"
+id="toc-二階差分で落ち方の変化を測る">4.
+二階差分で「落ち方の変化」を測る</a></li>
+<li><a href="#偶然でも大きな値が出る比較対象となるモデルを定める"
+id="toc-偶然でも大きな値が出る比較対象となるモデルを定める">5.
+偶然でも大きな値が出る：比較対象となるモデルを定める</a></li>
+<li><a href="#一様乱数モデルでの分布の導出"
+id="toc-一様乱数モデルでの分布の導出">6.
+一様乱数モデルでの分布の導出</a></li>
+<li><a href="#正規分布ではなくラプラス分布に近づく"
+id="toc-正規分布ではなくラプラス分布に近づく">7.
+正規分布ではなく、ラプラス分布に近づく</a></li>
+<li><a href="#ランダムにこれ以上の跳ね上がりが出る確率"
+id="toc-ランダムにこれ以上の跳ね上がりが出る確率">8.
+ランダムにこれ以上の跳ね上がりが出る確率</a></li>
+<li><a href="#一様乱数モデルの下で保証を導ける候補手順"
+id="toc-一様乱数モデルの下で保証を導ける候補手順">9.
+一様乱数モデルの下で保証を導ける候補手順</a></li>
+<li><a href="#実データへの適用範囲と必要に応じて行う追加検証"
+id="toc-実データへの適用範囲と必要に応じて行う追加検証">10.
+実データへの適用範囲と、必要に応じて行う追加検証</a></li>
+<li><a href="#現段階の検討結果と今後の判断"
+id="toc-現段階の検討結果と今後の判断">11.
+現段階の検討結果と、今後の判断</a></li>
+<li><a href="#参考資料">参考資料</a></li>
+</ul></section>
+
+<blockquote>
+<p><strong>本資料の位置づけ</strong><br />
+本資料は、現在検討中の課題である「ジャッカード係数に基づくクラスター分析における閾値（スレッシュホールド）の自動検出」について、複数の方法を比較・試行するための検討資料である。候補として挙げられた大津法（Otsu法）が、今回求める処理に適合するかを検討し、併せて二階差分による別の候補モデルと、その数学的な根拠を整理する。<br />
+<strong>本資料に記載した方法は採用決定済みではなく、そのまま実装・採用されることを前提としない。</strong>
+数式上の導出は明示した仮定の下での性質を示すものであり、実データでの有用性を確定するものではない。候補モデルを実際に試し、抽出したパターンを開発エージェントに渡した後の最終的な変換結果が適切かどうかを主要な判断基準とする。問題が生じた場合には、その結果を基に分析へ戻り、モデルや判定方法を見直す。</p>
+</blockquote>
+<h2 id="検討する課題とこの資料の範囲">1.
+検討する課題と、この資料の範囲</h2>
+<p>目的は、中心となるパターンに似た対象を、ジャッカード係数に基づいて順に取り出す処理を自動化することである。人間がこれまで行ってきた「高い順に並べた係数を見て、最初に明確にガクンと下がる箇所で区切る」という判断を、確率的な根拠を持つ判定に置き換えたい。</p>
+<p>求めるのは、最も大きな落差ではない。<strong>偶然のばらつきでは説明しにくい、最初の落差の増大</strong>である。それが見つかれば、その時点で探索を終了する。見つからなければ、残りを「その他」とし、分割しない。</p>
+<p>この文書では、①大津法がこの目的を保証しないこと、②二階差分が何を測るか、③独立な一様乱数という明示的な仮定の下で、その分布と超過確率を計算できること、を示す。その上で、実際のジャッカード係数に対して有意性を主張するために必要な検証を示す。</p>
+<p><strong>一様乱数についての証明と、実データでの有効性の証明は別である。</strong>
+後者まで証明済みとして扱うことはしない。</p>
+<h2 id="想定するクラスター抽出のモデル">2.
+想定するクラスター抽出のモデル</h2>
+<p>母集団には、規模の異なる複数のパターンが含まれていると考える。クラスター数も、その件数比も事前には固定しない。</p>
+<p>検討の前提とする抽出処理は、次のとおりである。以下は目的と処理の流れを整理したものであり、閾値の具体的な決定方式を確定するものではない。</p>
+<ol type="1">
+<li>未分類の対象から、該当件数が最も多いパターンを中心として選ぶ。</li>
+<li>中心と各対象とのジャッカード係数を計算する。</li>
+<li>係数を高い順に並べ、最初の明確な急落を探す。</li>
+<li>急落の直前までを一つのクラスターとして取り出す。</li>
+<li>残りについて中心を選び直し、同じ処理を繰り返す。</li>
+<li>明確な急落がなければ、残りを「その他」として終了する。</li>
+</ol>
+<p>集合として表される中心を
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>、比較対象を
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+とすると、ジャッカード係数は</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">|</mo><mi>A</mi><mo>∩</mo><mi>C</mi><mo stretchy="false" form="prefix">|</mo></mrow><mrow><mo stretchy="false" form="prefix">|</mo><mi>A</mi><mo>∪</mo><mi>C</mi><mo stretchy="false" form="prefix">|</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+J(A,C)=\frac{|A\cap C|}{|A\cup C|}
+</annotation></semantics></math></p>
+<p>である。共通する要素の数を、少なくとも片方が持つ要素の数で割った値で、通常は0から1の間を取る。両方が空集合の場合の扱いは実装仕様として別途定める。</p>
+<p>中心自身との比較は必ず1になるため、中心自身は検定用の係数列から除き、抽出するクラスターには含める。中心と同じパターンを持つ別の対象は、中心自身とは区別する。</p>
+<h2 id="大津法をそのまま使うとなぜ目的がずれるのか">3.
+大津法をそのまま使うと、なぜ目的がずれるのか</h2>
+<h3 id="大津法が評価しているもの">3.1 大津法が評価しているもの</h3>
+<p>冒頭で検討した「両側の割合の積×両側の平均差の二乗」は、大津法のクラス間分散に相当する。境界の上側の割合を
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>、両側の平均を
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>H</mi></msub><mo>,</mo><msub><mi>μ</mi><mi>L</mi></msub></mrow><annotation encoding="application/x-tex">\mu_H,\mu_L</annotation></semantics></math>
+とすると、評価値は</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mi>H</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>L</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+B=p(1-p)(\mu_H-\mu_L)^2
+</annotation></semantics></math></p>
+<p>となり、大津法はこの値を最大にする境界を選ぶ。<a
+href="https://people.cs.uchicago.edu/~glk/class/chestCT21/read/Otsu-Thresholding-1979.pdf">原論文：Otsu,
+1979</a></p>
+<p>平均差が同じなら、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(1-p)</annotation></semantics></math>
+は
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">p=1/2</annotation></semantics></math>
+で最大になる。つまり、件数のバランスも評価に入っている。</p>
+<p>本件で知りたいのは「中心に近い側から見て、最初に明確な断絶がある場所」であり、両側の件数のバランスではない。大津法が数学的に誤っているのではなく、最適化している目的が異なる。</p>
+<h3 id="急落が一つもなくても大津法は境界を選ぶ数式による確認">3.2
+急落が一つもなくても、大津法は境界を選ぶ：数式による確認</h3>
+<p>係数が一定の幅
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h&gt;0</annotation></semantics></math>
+でなだらかに下がる列を考える。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>=</mo><mi>a</mi><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>h</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">
+s_i=a-(i-1)h,\qquad i=1,\ldots,n
+</annotation></semantics></math></p>
+<p>どこを見ても落差は
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+である。特別な急落はない。</p>
+<p>上から
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+個を上側、残りを下側に分けると、両側の平均差は</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>H</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>L</mi></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mi>h</mi></mrow><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">
+\mu_H-\mu_L=\frac{nh}{2}
+</annotation></semantics></math></p>
+<p>となり、分ける位置
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+に依存しない。したがって、</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>k</mi></msub><mo>=</mo><mfrac><mi>k</mi><mi>n</mi></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><mi>k</mi><mi>n</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>n</mi><mi>h</mi></mrow><mn>2</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mfrac><msup><mi>h</mi><mn>2</mn></msup><mn>4</mn></mfrac><mi>k</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+B_k=\frac{k}{n}\left(1-\frac{k}{n}\right)
+\left(\frac{nh}{2}\right)^2
+=\frac{h^2}{4}k(n-k)
+</annotation></semantics></math></p>
+<p>である。これは
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+が
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">n/2</annotation></semantics></math>
+に最も近いときに最大になる。</p>
+<p><strong>急落のない列に対しても、大津法は中央付近を境界として選ぶ。</strong>
+一方、今回の仕様では、この列は「急落なし」と判定し、残りを「その他」にしなければならない。したがって、大津法による最大化だけでは今回の仕様を満たせない。これは目的の不一致を示す反例である。</p>
+<h3 id="最初の落差を選ぶ保証もない">3.3 最初の落差を選ぶ保証もない</h3>
+<p>例えば、</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.99</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.98</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.85</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.84</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.83</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.82</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.30</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.29</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.28</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.27</mn></mrow><annotation encoding="application/x-tex">
+0.99,\ 0.98,\ 0.85,\ 0.84,\ 0.83,\ 0.82,\ 0.30,\ 0.29,\ 0.28,\ 0.27
+</annotation></semantics></math></p>
+<p>という列を考える。通常の落差0.01に対して、最初の大きな落差は0.98から0.85への0.13であり、後に0.82から0.30への0.52がある。</p>
+<p>この列では、大津法の評価値は上から6個で分けるときに最大となる。最初の落差の位置での評価値は0.0289、6個で分けた位置では0.0864である。大津法は「最初」という条件を評価していないためである。</p>
+<p>以上から、大津法を今回の自動閾値決定にそのまま採用する根拠はない。採用するなら別の検出条件が必要であり、それは大津法単独による解決ではなくなる。</p>
+<h2 id="二階差分で落ち方の変化を測る">4.
+二階差分で「落ち方の変化」を測る</h2>
+<p>中心との係数を高い順に並べる。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>1</mn></msub><mo>≥</mo><msub><mi>s</mi><mn>2</mn></msub><mo>≥</mo><mi>⋯</mi><mo>≥</mo><msub><mi>s</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">
+s_1\ge s_2\ge\cdots\ge s_n
+</annotation></semantics></math></p>
+<p>隣り合う係数の落差を</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>=</mo><msub><mi>s</mi><mi>i</mi></msub><mo>−</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+d_i=s_i-s_{i+1},\qquad i=1,\ldots,n-1
+</annotation></semantics></math></p>
+<p>とする。さらに、落差が直前よりどれだけ増えたかを</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>i</mi></msub><mo>=</mo><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><msub><mi>d</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>=</mo><mn>2</mn><msub><mi>s</mi><mi>i</mi></msub><mo>−</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>i</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+D_i=d_i-d_{i-1}
+=2s_i-s_{i-1}-s_{i+1},\qquad i=2,\ldots,n-1
+</annotation></semantics></math></p>
+<p>で表す。本書では、この符号の取り方を二階差分と呼ぶ。</p>
+<p>例えば、落差が0.01、0.01、0.01と続いた後、0.21になると、その位置の
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>i</mi></msub><annotation encoding="application/x-tex">D_i</annotation></semantics></math>
+は0.20になる。通常の下がり方から急に外れたことを表している。一定の幅で下がるだけなら、すべての
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>i</mi></msub><annotation encoding="application/x-tex">D_i</annotation></semantics></math>
+は0になる。</p>
+<p>ここで検出したいのは大きな正の
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>i</mi></msub><annotation encoding="application/x-tex">D_i</annotation></semantics></math>
+である。急落後に大きな負の値が出ても、それを待つ必要はない。また、緩やかに落差が増え続ける場合には、目立つ二階差分が出ないこともある。この方法は、あくまで「急に落差が増える境目」を対象とする。</p>
+<h2 id="偶然でも大きな値が出る比較対象となるモデルを定める">5.
+偶然でも大きな値が出る：比較対象となるモデルを定める</h2>
+<p>大きな
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>i</mi></msub><annotation encoding="application/x-tex">D_i</annotation></semantics></math>
+が見つかっても、それだけでは有意とはいえない。ランダムなデータにも、偶然大きな間隔は生じる。</p>
+<p>そこで「特別な構造がないとしたら、どれほど大きな
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>i</mi></msub><annotation encoding="application/x-tex">D_i</annotation></semantics></math>
+が生じるか」を計算する。この比較用の仮定を帰無モデルという。</p>
+<p>まず、数学的に厳密に計算できる基礎モデルとして、次を仮定する。</p>
+<blockquote>
+<p>並べ替える前の
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+個の係数は、互いに独立で、0から1までのどの場所にも同じ密度で現れる一様乱数である。</p>
+</blockquote>
+<p>この仮定には、独立性と一様性の両方が含まれる。「ランダムである」という言葉だけから、この仮定が自動的に成立するわけではない。</p>
+<h2 id="一様乱数モデルでの分布の導出">6.
+一様乱数モデルでの分布の導出</h2>
+<h3 id="隣り合う間隔の分布">6.1 隣り合う間隔の分布</h3>
+<p>一様乱数を並べ、0と最小値の間、最大値と1の間も含めると、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n+1</annotation></semantics></math>
+個の間隔ができる。それらはすべて非負で、合計が1になる。</p>
+<p>並べた一様乱数の同時密度は
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>!</mi></mrow><annotation encoding="application/x-tex">n!</annotation></semantics></math>
+であり、間隔への変数変換のヤコビアンは1である。したがって、間隔の組は「非負で合計1」という領域上で一定の密度を持つ。この分布はディリクレ分布
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Dirichlet</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Dirichlet}(1,\ldots,1)</annotation></semantics></math>
+と呼ばれる。<a
+href="https://faculty.washington.edu/yenchic/20A_stat512/Lec9_Order.html">順序統計量と間隔の基礎</a></p>
+<p>任意の異なる二つの間隔を
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u,v</annotation></semantics></math>
+とすると、それ以外の間隔を積分して、同時密度は</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>n</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>u</mi><mo>−</mo><mi>v</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
+f_{u,v}(u,v)=n(n-1)(1-u-v)^{n-2}
+</annotation></semantics></math></p>
+<p>となる。ただし
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>≥</mo><mn>0</mn><mo>,</mo><mi>v</mi><mo>≥</mo><mn>0</mn><mo>,</mo><mi>u</mi><mo>+</mo><mi>v</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">u\ge0,v\ge0,u+v\le1</annotation></semantics></math>
+である。</p>
+<h3 id="二階差分の密度">6.2 二階差分の密度</h3>
+<p>二階差分は、隣り合う二つの間隔の差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mi>u</mi><mo>−</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">D=u-v</annotation></semantics></math>
+である。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\ge0</annotation></semantics></math>
+の場合、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>v</mi><mo>+</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">u=v+x</annotation></semantics></math>
+とおけば、取り得る
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+は0から
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(1-x)/2</annotation></semantics></math>
+までである。よって、</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>f</mi><mi>D</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow></msubsup><mi>n</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo>−</mo><mn>2</mn><mi>v</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow></msup><mspace width="0.167em"></mspace><mi>d</mi><mi>v</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mi>n</mi><mn>2</mn></mfrac><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>x</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+f_D(x)
+&amp;=\int_0^{(1-x)/2}n(n-1)(1-x-2v)^{n-2}\,dv\\
+&amp;=\frac n2(1-x)^{n-1}.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>負の側は対称なので、全体として</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>f</mi><mi>D</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mi>n</mi><mn>2</mn></mfrac><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="prefix">|</mo><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mo>−</mo><mn>1</mn><mo>&lt;</mo><mi>x</mi><mo>&lt;</mo><mn>1</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{f_D(x)=\frac n2(1-|x|)^{n-1},\qquad -1&lt;x&lt;1}
+</annotation></semantics></math></p>
+<p>を得る。この式は、係数列の内部の各
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>i</mi></msub><annotation encoding="application/x-tex">D_i</annotation></semantics></math>
+に適用できる。ただし、異なる位置の
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>i</mi></msub><annotation encoding="application/x-tex">D_i</annotation></semantics></math>
+同士が独立だという意味ではない。</p>
+<h3 id="平均と分散">6.3 平均と分散</h3>
+<p>対称性から平均は0である。分散は</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>n</mi><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><msup><mi>x</mi><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>x</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mn>2</mn><mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>+</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\operatorname{Var}(D)
+&amp;=n\int_0^1x^2(1-x)^{n-1}\,dx\\
+&amp;=\frac{2}{(n+1)(n+2)}.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>したがって、</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>D</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>σ</mi><mi>D</mi></msub><mo>=</mo><msqrt><mfrac><mn>2</mn><mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>+</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mu_D=0,\qquad
+\sigma_D=\sqrt{\frac{2}{(n+1)(n+2)}}.
+</annotation></semantics></math></p>
+<p>件数が増えるほど、通常の間隔もその差も小さくなる。同じ0.02の跳ね上がりでも、比較対象の件数によって意味が変わることが、この式から分かる。</p>
+<h2 id="正規分布ではなくラプラス分布に近づく">7.
+正規分布ではなく、ラプラス分布に近づく</h2>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+が増えると
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+自体は0に集中するため、尺度をそろえて
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><mi>n</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">Z=nD</annotation></semantics></math>
+を考える。その密度は</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>Z</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo></mrow><mi>n</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mo>&lt;</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">
+f_Z(z)=\frac12\left(1-\frac{|z|}{n}\right)^{n-1},\qquad |z|&lt;n
+</annotation></semantics></math></p>
+<p>である。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">n\to\infty</annotation></semantics></math>
+とすると、</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>f</mi><mi>Z</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>→</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>e</mi><mrow><mi>−</mi><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo></mrow></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{f_Z(z)\longrightarrow\frac12e^{-|z|}}
+</annotation></semantics></math></p>
+<p>となる。これは平均0、尺度1のラプラス分布である。</p>
+<p>意味は、「ランダムな係数の間隔差は0付近に集まり、ときどき大きな正負の値が現れる」ということである。その尾の確率は正規分布とは異なる。多数の値を足した平均についての中心極限定理を、隣り合う間隔の差にそのまま当てはめることはできない。</p>
+<p>したがって、<strong>二階差分が正規分布になると仮定して、正規分布の3σの確率を流用することは、このモデルでは正しくない。</strong></p>
+<h2 id="ランダムにこれ以上の跳ね上がりが出る確率">8.
+ランダムにこれ以上の跳ね上がりが出る確率</h2>
+<h3 id="あらかじめ固定した一つの位置についての確率">8.1
+あらかじめ固定した一つの位置についての確率</h3>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>t</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\le t\le1</annotation></semantics></math>
+に対して、密度を積分すると、</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>D</mi><mi>i</mi></msub><mo>&gt;</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msubsup><mo>∫</mo><mi>t</mi><mn>1</mn></msubsup><mfrac><mi>n</mi><mn>2</mn></mfrac><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>x</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><menclose notation="box"><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>n</mi></msup></mrow></menclose><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+P(D_i&gt;t)
+&amp;=\int_t^1\frac n2(1-x)^{n-1}\,dx\\
+&amp;=\boxed{\frac12(1-t)^n}.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>つまり、観測した正の二階差分を
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>i</mi></msub><mo>=</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">D_i=x</annotation></semantics></math>
+とすれば、</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>x</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">
+p_i=\frac12(1-x)^n
+</annotation></semantics></math></p>
+<p>は、帰無モデルの下でその位置に同等以上の正の跳ね上がりが出る上側確率である。大きな正の値を判定対象とするため、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>i</mi></msub><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">D_i\le0</annotation></semantics></math>
+は検出しない。</p>
+<p>この確率を使えば、正規分布を仮定する必要はない。例えば3σという基準を使った場合、大標本での正方向の超過確率は</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>e</mi><mrow><mi>−</mi><mn>3</mn><msqrt><mn>2</mn></msqrt></mrow></msup><mo>≈</mo><mn>0.00718</mn></mrow><annotation encoding="application/x-tex">
+\frac12e^{-3\sqrt2}\approx0.00718
+</annotation></semantics></math></p>
+<p>すなわち約0.72％となる。正規分布の上側3σの約0.135％とは異なる。正規分布の±3σに入る割合は99.73％である。<a
+href="https://www.itl.nist.gov/div898/handbook/prc/section2/prc261.htm">NISTの説明</a></p>
+<h3 id="最初の超過を探すなら探索全体の誤検出を考える">8.2
+最初の超過を探すなら、探索全体の誤検出を考える</h3>
+<p>今回の処理は、一つの位置だけを調べるものではない。上から順に調べ、最初の超過を採用する。そのため、各位置で1％という基準にしても、探索全体の誤検出率が1％になるとは限らない。</p>
+<p>一回の係数列には、二階差分の候補が
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mi>n</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">m=n-2</annotation></semantics></math>
+個ある。探索全体での誤検出確率を
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+以下にしたい場合、各位置の判定確率を</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>=</mo><mfrac><mi>α</mi><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\alpha_{\mathrm{local}}=\frac{\alpha}{n-2}
+</annotation></semantics></math></p>
+<p>とする方法がある。すると、各位置の検出事象を
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>i</mi></msub><annotation encoding="application/x-tex">E_i</annotation></semantics></math>
+として、</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><munderover><mo>⋃</mo><mrow><mi>i</mi><mo>=</mo><mn>2</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub><mi>E</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>2</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>E</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mfrac><mi>α</mi><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow></mfrac><mo>=</mo><mi>α</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+P\left(\bigcup_{i=2}^{n-1}E_i\right)
+\le\sum_{i=2}^{n-1}P(E_i)
+\le(n-2)\frac{\alpha}{n-2}
+=\alpha.
+</annotation></semantics></math></p>
+<p>これは和の確率の上限を使った証明であり、位置同士の独立性を必要としない。保守的な基準ではあるが、早期終了する場合にも適用できる。</p>
+<p>対応する二階差分の判定値は、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>α</mi><mo>&lt;</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">0&lt;\alpha&lt;1/2</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n\ge3</annotation></semantics></math>
+のとき、</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>t</mi><mrow><mi>n</mi><mo>,</mo><mi>α</mi></mrow></msub><mo>=</mo><mn>1</mn><mo>−</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mn>2</mn><mi>α</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{t_{n,\alpha}=1-\left(\frac{2\alpha}{n-2}\right)^{1/n}}
+</annotation></semantics></math></p>
+<p>である。先頭から順に
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>i</mi></msub><mo>&gt;</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>,</mo><mi>α</mi></mrow></msub></mrow><annotation encoding="application/x-tex">D_i&gt;t_{n,\alpha}</annotation></semantics></math>
+を調べ、最初に満たした位置で止めればよい。後方の二階差分を実際にすべて計算する必要はない。</p>
+<p>ここで
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mrow><mi>n</mi><mo>,</mo><mi>α</mi></mrow></msub><annotation encoding="application/x-tex">t_{n,\alpha}</annotation></semantics></math>
+は「急落とみなす二階差分の基準」であり、対象をクラスターに含めるためのジャッカード係数の閾値とは別である。後者は検出位置から決まる。</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+は、許容する誤検出率という一つの方針である。統計的な自動化であっても、どれほどの誤検出を許すかという判断まで消えるわけではない。</p>
+<h2 id="一様乱数モデルの下で保証を導ける候補手順">9.
+一様乱数モデルの下で保証を導ける候補手順</h2>
+<p>係数を高い順に取得でき、件数
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+が分かっているとする。</p>
+<ol type="1">
+<li>あらかじめ
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mrow><mi>n</mi><mo>,</mo><mi>α</mi></mrow></msub><annotation encoding="application/x-tex">t_{n,\alpha}</annotation></semantics></math>
+を計算する。</li>
+<li>係数を上から読み、直近の3点から
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>i</mi></msub><annotation encoding="application/x-tex">D_i</annotation></semantics></math>
+を計算する。</li>
+<li>初めて
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>i</mi></msub><mo>&gt;</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>,</mo><mi>α</mi></mrow></msub></mrow><annotation encoding="application/x-tex">D_i&gt;t_{n,\alpha}</annotation></semantics></math>
+となったら、その場で終了する。</li>
+<li>ジャッカード係数の閾値を</li>
+</ol>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mfrac><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>+</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">
+\tau=\frac{s_i+s_{i+1}}2
+</annotation></semantics></math></p>
+<p>とし、上位
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+個を取り出す。 5. 最後まで検出されなければ、残りを「その他」とする。</p>
+<p>このとき証明できるのは、次の条件付きの命題である。</p>
+<blockquote>
+<p><strong>並べ替える前の係数が独立な0〜1の一様乱数なら、この一回の探索で誤って急落を検出する確率は、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+以下である。</strong></p>
+</blockquote>
+<p>これは、検出したクラスターが正しい確率が
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">1-\alpha</annotation></semantics></math>
+だという意味ではない。また、存在するすべてのクラスターを検出できる保証でもない。</p>
+<p>判定処理は各候補につき一定量の計算で済み、直近の係数だけを保持すればよい。ただし、係数全件の計算と並べ替えが必要な実装では、その前処理費用は別にかかる。早期終了が直接節約するのは、その後の急落探索の計算である。</p>
+<p>なお、二階差分には3点が必要であり、最初の2点間の落差だけは、このルールでは単独に評価できない。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>&lt;</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n&lt;3</annotation></semantics></math>
+の場合も適用対象外である。少数候補の扱いは別途仕様にする必要がある。</p>
+<h2 id="実データへの適用範囲と必要に応じて行う追加検証">10.
+実データへの適用範囲と、必要に応じて行う追加検証</h2>
+<p>本節は、候補方式を試す前にすべての分布検証を完了させることを要求するものではない。まず実装・試行し、最終的な変換結果で有用性を判断する。その上で、問題の原因を調べる場合や、実データに対する誤検出確率の保証まで主張する場合に、以下の論点を確認する。</p>
+<h3 id="一様乱数の証明をそのまま移せない理由">10.1
+一様乱数の証明をそのまま移せない理由</h3>
+<p>ジャッカード係数は集合の共通部分と和集合から作られる。そのため、集合の大きさや各要素の出現頻度によって分布が変わる。値は離散的で、同じ値が多数現れる場合もある。</p>
+<p>さらに、同じ中心との比較であること、中心をデータから選ぶこと、先行クラスターを除いた残りに処理を繰り返すことも、帰無分布に影響し得る。したがって、実際の係数が独立な一様乱数であることは、現時点では示されていない。</p>
+<p><strong>この文書のラプラス分布と厳密な超過確率は、明示した一様乱数モデルについての結果であり、ジャッカード係数一般についての定理ではない。</strong></p>
+<h3 id="実際に必要なランダム化による検証">10.2
+実際に必要なランダム化による検証</h3>
+<p>実データでの有意性を説明するには、「パターンがない」とはどのような状態かを決め、その状態を模したランダムデータを作る。</p>
+<p>例えば、各対象が持つ要素数や、各要素の出現回数を保ったまま、対象と要素の対応をランダム化するモデルが候補になる。何を保つかは分析対象の意味に基づいて決める。要素の出現頻度そのものを検出したい場合などには、保存すべき条件も変わる。</p>
+<p>そのランダムデータに、次の処理を実データと同じ条件で適用する。</p>
+<ul>
+<li>最多パターンの選択と中心の決定。</li>
+<li>中心との係数の計算と並べ替え。</li>
+<li>二階差分による先頭からの探索。</li>
+<li>クラスターを取り出した後の再探索と、「その他」による終了。</li>
+</ul>
+<p>ここで確認するのは、単にヒストグラムが正規分布に似ているかではない。<strong>構造がないとしたとき、実際の探索手順がどれほどの頻度で誤って「急落あり」と判断するか</strong>である。</p>
+<p>一様乱数モデルと合わなければ、正規分布にもラプラス分布にも無理に当てはめず、このランダム化モデルから判定確率または判定境界を校正する。校正用と検証用の乱数データは分け、検証で得た誤検出率にはシミュレーション誤差も示す。</p>
+<p>この事前計算で適切な境界を作れば、本番では先頭から比較し、最初の検出で打ち切る方式を維持できる。ただし、件数や集合サイズなどが大きく変わる場合は、それに対応した基準が必要になる。</p>
+<h3 id="複数クラスターを繰り返し抽出する場合">10.3
+複数クラスターを繰り返し抽出する場合</h3>
+<p>一回の探索での誤検出率と、全抽出工程で一度でも誤検出する確率は異なる。全工程での保証が必要なら、各回への誤検出確率の配分を定めるか、工程全体をランダム化データ上で検証する。</p>
+<p>単に一回分の基準を何度も再利用しただけでは、全工程で同じ誤検出率が保証されるとはいえない。</p>
+<h2 id="現段階の検討結果と今後の判断">11.
+現段階の検討結果と、今後の判断</h2>
+<p>今回の目的は、中心との類似度の列における最初の明確な急落の検出である。大津法のクラス間分散最大化とは目的が異なり、急落がなくても分割を返す大津法単独では、この要件を満たさない。これは今回の目的への適合性についての検討結果であり、大津法一般の有用性を否定するものではない。</p>
+<p>二階差分は、通常の下がり方からの急な変化を数値化する。独立な一様乱数を帰無モデルとすれば、その有限標本での分布と超過確率は厳密に導出でき、尺度をそろえた大標本極限はラプラス分布となる。探索全体の誤検出確率に上限を設けながら、最初の検出で計算を打ち切る判定も構成できる。</p>
+<p>二階差分による方法は、以上の性質を持つ候補の一つとして試行対象にできる。ただし、実際のジャッカード係数に同じ確率保証を付けるには、実データに対応する帰無モデルの設定と検証が必要である。<strong>現時点で数学的に証明したのは、一様乱数という仮定の下での判定の正当性である。実データへの適合性は、別途検証する。</strong></p>
+<p>検証後に主張すべき内容は、「クラスターが正しい確率は何％」ではなく、例えば「指定したランダムモデルの下で、探索工程が誤って急落を検出する確率を1％以下に制御する」である。</p>
+<p>採用の判断は、複数の候補を試した上で、抽出したパターンに基づく最終的な変換がうまくいくかを中心に行う。分布の追加分析は、試行結果に問題があった場合などに必要に応じて行う。<strong>本資料は、その比較・試行に向けた議論のたたき台であり、方式の採用を決定する資料ではない。</strong></p>
+<h2 id="参考資料">参考資料</h2>
+<ul>
+<li>Nobuyuki Otsu (1979), <em>A Threshold Selection Method from
+Gray-Level Histograms</em>.
+https://people.cs.uchicago.edu/~glk/class/chestCT21/read/Otsu-Thresholding-1979.pdf</li>
+<li>Yen-Chi Chen, <em>Lecture 9: Order Statistics from a Continuous
+Univariate Distribution</em>.
+https://faculty.washington.edu/yenchic/20A_stat512/Lec9_Order.html</li>
+<li>NIST, <em>Approximate intervals that contain most of the population
+values</em>.
+https://www.itl.nist.gov/div898/handbook/prc/section2/prc261.htm</li>
+</ul>
+<p>※分布の積分、反例、および探索全体の誤検出上限は、本書内で示した導出による。添付画像および元チャットへの共有リンクは含めていない。</p>
+</main></body></html>
