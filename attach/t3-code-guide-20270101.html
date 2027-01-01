@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="publish-date" content="2027-01-01">
+<meta name="robots" content="noindex">
+<meta name="published" content="2027-01-01 16:30:51">
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>T3 Code 使い方ガイド</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e8edf2;color:#243447;font:22px/1.55 "Hiragino Sans","Noto Sans CJK JP",Meiryo,sans-serif}
+section.slide{position:relative;width:1280px;height:720px;margin:24px auto;padding:34px 56px 52px;background:#fff;box-shadow:0 3px 18px #20354b18;overflow:hidden}
+h1{font-size:60px;line-height:1.25;color:#163b59;margin:0}
+h2{font-size:36px;line-height:1.3;color:#163b59;margin:0 0 20px;padding-bottom:12px;border-bottom:3px solid #d6e1eb}
+h2 .tag{display:inline-block;vertical-align:5px;margin-right:14px;padding:2px 14px;border-radius:4px;background:#3979c9;color:#fff;font-size:20px}
+p{margin:0 0 12px} b{color:#163b59} em{font-style:normal;color:#c8372d;font-weight:700}
+.foot{position:absolute;left:56px;right:56px;bottom:14px;display:flex;justify-content:space-between;font-size:16px;color:#536779}
+table{border-collapse:collapse;width:100%;font-size:21px;line-height:1.5}
+th,td{border:1px solid #d6e1eb;padding:11px 14px;text-align:left;vertical-align:middle}
+thead th{background:#163b59;color:#fff;font-weight:700}
+tbody th{background:#eaf1f7;color:#163b59;white-space:nowrap}
+.note{margin-top:18px;padding:12px 20px;background:#eaf1f7;border-left:6px solid #3979c9;font-size:22px;color:#163b59}
+.k{display:inline-block;padding:0 9px;border:1px solid #8aa9c1;border-radius:5px;background:#f4f8fb;color:#163b59;font-weight:700;font-size:.92em;line-height:1.5;white-space:nowrap}
+code,pre{font-family:Menlo,Consolas,"Hiragino Sans",monospace}
+code{font-size:.9em;background:#eef2f6;border-radius:4px;padding:1px 6px;white-space:nowrap}
+pre{margin:0;background:#14212e;color:#e6eef5;border-radius:8px;padding:18px 22px;font-size:19px;line-height:1.62;white-space:pre}
+pre i{font-style:normal;color:#8fb3cf} pre u{text-decoration:none;color:#ffd479}
+.two{display:grid;gap:32px;align-items:start}
+ol.st{list-style:none;margin:0;padding:0;counter-reset:n}
+ol.st li{position:relative;padding:0 0 15px 50px;counter-increment:n}
+ol.st li:before{content:counter(n);position:absolute;left:0;top:1px;width:34px;height:34px;border-radius:50%;background:#163b59;color:#fff;font-weight:700;font-size:19px;line-height:34px;text-align:center}
+ol.st small{display:block;font-size:18px;color:#536779;line-height:1.5}
+.sm{font-size:19px}.sm td,.sm th{padding:5px 14px}.sm2 td,.sm2 th{padding:7px 14px}
+/* 表紙 */
+#s1{display:grid;grid-template-columns:520px 1fr;gap:44px;align-items:center}
+#s1 .kicker{font-size:21px;color:#536779;margin-bottom:16px}
+#s1 .sub{font-size:27px;line-height:1.55;margin-top:24px}
+.qa{border:2px solid #c9d8e5;border-radius:8px;padding:16px 24px;margin-bottom:18px}
+.qa span{display:block;font-size:20px;color:#536779}
+.qa strong{display:block;font-size:31px;line-height:1.4;color:#163b59}
+.qa p{margin:2px 0 0;font-size:21px}
+/* 構成図 */
+.arch{display:grid;grid-template-columns:318px 54px 452px 54px 1fr;align-items:center;margin-top:6px}
+.arch .ar{text-align:center;font-size:36px;color:#3979c9}
+.card{border:2px solid #c9d8e5;border-radius:8px;padding:9px 16px;background:#fff;line-height:1.42;margin-bottom:11px}
+.card:last-child{margin-bottom:0}
+.card b{font-size:23px;display:block}.card span{font-size:18px;color:#536779}
+.host{border:3px solid #163b59;border-radius:12px;padding:12px 20px 18px;background:#f4f8fb}
+.host>p{font-size:20px;font-weight:700;color:#163b59;margin-bottom:8px}
+.host .dn{text-align:center;color:#3979c9;font-size:22px;line-height:1;margin:-4px 0 5px}
+.host .card{margin-bottom:8px}
+/* 画面の見取り図（暗い画面） */
+.ui{background:#0d0f12;color:#dfe5ea;border-radius:10px;font-size:16px;line-height:1.45;overflow:hidden;position:relative;border:1px solid #0d0f12}
+.ui b{color:#fff}
+.no{display:inline-block;width:26px;height:26px;border-radius:50%;background:#ffb400;color:#1a1a1a;font-weight:700;font-size:16px;line-height:26px;text-align:center;flex:none}
+.grn{color:#3ecf8e}.yel{color:#ffc24b}.red{color:#ff7b72}.dim{color:#95a1ac}
+.chip{display:inline-block;background:#24405f;color:#cfe4ff;border-radius:5px;padding:1px 9px}
+.btn{display:block;text-align:center;border-radius:20px;padding:7px 0;margin-top:8px;font-weight:700}
+.leg{display:grid;grid-template-columns:34px 1fr;gap:9px 8px;font-size:20px;line-height:1.42}
+.leg b{display:block}
+@page{size:1280px 720px;margin:0}
+@media print{body{background:#fff}section.slide{margin:0;box-shadow:none;break-after:page}}
+</style>
+</head>
+<body>
+
+<section class="slide" id="s1">
+<div>
+<div class="kicker">2027-01-01　安定版 v0.1.18 の公式の文書で確認</div>
+<h1>T3 Code<br>使い方ガイド</h1>
+<p class="sub">Claude Code や Codex を、<br>1 つの画面から、<br>またはコマンドから動かす道具</p>
+</div>
+<div>
+<div class="qa"><span>画面は在るか</span><strong>在る</strong><p>パソコンのアプリ・ブラウザ・スマホのアプリ</p></div>
+<div class="qa"><span>画面なしで、コマンドだけでも使えるか</span><strong>使える</strong><p><code>t3 thread</code> で頼み、答えを受け取る</p></div>
+<div class="qa" style="margin:0"><span>お金はかかるか</span><strong>本体は無料</strong><p>AI の分は、今の Claude や ChatGPT の契約で動く</p></div>
+</div>
+<div class="foot"><span>出典: pingdotgg/t3code の README・CLI・FAQ</span><span>1</span></div>
+</section>
+
+<section class="slide" id="s2">
+<h2>入口は 4 つ。AI が動くのは、どれも自分のパソコンの中</h2>
+<div class="arch">
+<div>
+<div class="card"><b>パソコンのアプリ</b><span>macOS・Windows・Linux</span></div>
+<div class="card"><b>ブラウザ</b><span><code>t3</code> で開く・app.t3.codes</span></div>
+<div class="card"><b>スマホのアプリ</b><span>iOS・Android（リモコンの役）</span></div>
+<div class="card"><b>コマンド</b><span><code>t3 thread</code>（画面なし）</span></div>
+</div>
+<div class="ar">→</div>
+<div class="host"><p>自分のパソコン（かサーバー）</p>
+<div class="card"><b>T3 Code のサーバー</b><span>会話・履歴・設定を持つ</span></div><div class="dn">↓ 起動して操作する</div>
+<div class="card"><b>Claude Code・Codex など</b><span>もう入っている物を、そのまま使う</span></div><div class="dn">↓ 読む・書く・試す</div>
+<div class="card"><b>プロジェクトのフォルダ</b><span>ソースコード・端末</span></div></div>
+<div class="ar">→</div>
+<div class="card" style="padding:16px"><b>AI の会社</b><span>Anthropic・OpenAI など。<br>コードと頼みの文は、<br>ここへ直に行く</span></div>
+</div>
+<div class="note">T3 Code は AI ではない。<b>AI の道具が 1 つ以上入っていないと動かない。</b>ほかに OpenCode・Antigravity・GitHub Copilot なども動かせる。</div>
+<div class="foot"><span>出典: 公式の文書「FAQ」「Install」</span><span>2</span></div>
+</section>
+
+<section class="slide" id="s3">
+<h2>画面の見取り図——左に仕事の一覧、中央に会話、右に道具</h2>
+<div class="two" style="grid-template-columns:790px 1fr;gap:26px">
+<div class="ui" style="height:520px;display:grid;grid-template-columns:212px 1fr 196px">
+<div style="background:#15181c;padding:14px 12px">
+<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><span class="no">1</span><b>スレッド</b></div>
+<div style="padding:9px 10px;margin-bottom:8px"><span class="yel">● Approval</span><br><b>在庫の同期を直す</b><br><span class="dim">Codex</span></div>
+<div style="background:#272c33;border-radius:8px;padding:9px 10px;margin-bottom:8px"><span class="dim">3 分前</span><br><b>合計のずれを直す</b><br><span class="dim">Claude</span></div>
+<div style="padding:9px 10px;margin-bottom:8px"><span class="grn">✓ Done</span><br><b>説明書を書き直す</b><br><span class="dim">Claude</span></div>
+<div style="padding:9px 10px"><span class="grn">✓ Done</span><br><b>起動を速くする</b><br><span class="dim">Codex</span></div>
+</div>
+<div style="padding:14px 18px;position:relative">
+<div style="display:flex;gap:8px;align-items:center;margin-bottom:14px"><span class="no">2</span><span class="dim">shop /</span> <b>合計のずれを直す</b></div>
+<div style="background:#272c33;border-radius:10px;padding:9px 14px;margin:0 0 16px 50px">カートの合計が 1 円ずれる。直して、テストも足して</div>
+<p style="margin-bottom:8px">端数の丸めを、最後の 1 回だけにしました。</p>
+<p style="margin-bottom:12px"><span class="grn">テスト 9 件が通りました。</span></p>
+<div style="border:1px solid #333a42;border-radius:8px;padding:8px 12px">変更 2 つ <span class="grn">+18</span> <span class="red">-4</span>　<b style="white-space:nowrap">Open diff</b></div>
+<div style="position:absolute;left:18px;right:18px;bottom:16px;border:1px solid #3a424b;border-radius:10px;padding:10px 12px;background:#15181c">
+<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><span class="no">3</span><span class="dim">@ ファイル　$ スキル　/ コマンド</span></div>
+<div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><span class="no">4</span><span>モデル・許可モード</span><span style="background:#2f6fed;border-radius:50%;width:28px;height:28px;text-align:center;color:#fff">↑</span></div></div>
+</div>
+<div style="border-left:1px solid #2a3037;padding:14px 12px">
+<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><span class="no">5</span><b>右のパネル</b></div>
+<div style="line-height:2.05;padding-left:6px">Browser<br>Terminal<br>Files<br>Diff<br>Pull request<br>Device<br>Side chat</div>
+<div style="display:flex;gap:8px;align-items:center;margin:16px 0 8px"><span class="no">6</span><b>Git</b></div>
+<div style="padding-left:6px">Commit, push<br>&amp; PR</div>
+</div>
+</div>
+<div class="leg">
+<span class="no">1</span><div><b>頼みごとの一覧</b>許可待ち・完了が一目で分かる</div>
+<span class="no">2</span><div><b>会話</b>やった事と、変えたファイル</div>
+<span class="no">3</span><div><b>入力欄</b>ファイルやスキルを呼び出す</div>
+<span class="no">4</span><div><b>AI の選び分け</b>頼みごとにモデルを変える</div>
+<span class="no">5</span><div><b>右のパネル</b>差分・端末・ブラウザを並べる</div>
+<span class="no">6</span><div><b>Git</b>コミットから PR（変更の取り込みの依頼）まで</div>
+<p style="grid-column:1/3;font-size:17px;color:#536779;margin:6px 0 0">実物を見て描いた見取り図で、字は例。実物の写真は t3.codes に在る。メニューは英語。</p>
+</div>
+</div>
+<div class="foot"><span>出典: 公式の README と「Working with threads」の画面</span><span>3</span></div>
+</section>
+
+<section class="slide" id="s4">
+<h2>始め方——4 手で、最初の頼みまで行ける</h2>
+<table>
+<thead><tr><th style="width:64px">順</th><th style="width:240px">やる事</th><th>具体的に</th></tr></thead>
+<tbody>
+<tr><th>1</th><td><b>入れる</b></td><td>Mac: <code>brew install --cask t3-code</code><br>Windows: <code>winget install T3Tools.T3Code</code><br>入れずに 1 回だけ試す: <code>npx t3@latest</code>（Node.js が要る）</td></tr>
+<tr><th>2</th><td><b>AI をつなぐ</b></td><td>最初の画面の <span class="k">Set up</span> を押す。<br>Claude Code や Codex にサインイン済みなら、そのまま使える</td></tr>
+<tr><th>3</th><td><b>フォルダを開く</b></td><td>ソースコードのフォルダを選ぶ。これが「プロジェクト」になる</td></tr>
+<tr><th>4</th><td><b>頼む</b></td><td><span class="k">New thread</span> を押して、頼みを書いて送る。<br>スレッドは、1 つの頼みごとの会話</td></tr>
+</tbody></table>
+<div class="note"><b>今までの会話も続けられる。</b><span class="k">Settings</span> → <span class="k">Projects</span> → <span class="k">Import projects and their threads</span> で、過去 30 日に動いた Claude Code と Codex の会話を取り込む。</div>
+<div class="foot"><span>出典: 公式の文書「Install」「Welcome page」</span><span>4</span></div>
+</section>
+
+<section class="slide" id="s5">
+<h2><span class="tag">実例 1</span>同じ頼みを、Claude と Codex にやらせて比べる</h2>
+<div class="two" style="grid-template-columns:500px 1fr">
+<ol class="st">
+<li><span class="k">New thread</span> を押す</li>
+<li>モデル選びで、<em>Shift を押しながら</em> 2 つ選ぶ</li>
+<li>頼みを書いて、1 回だけ送る<small>モデルごとに、別のスレッドができる</small></li>
+<li>2 つの <span class="k">Diff</span> を見比べる</li>
+<li>良い方だけ、PR にする<small>PR は、変更の取り込みの依頼</small></li>
+</ol>
+<div class="ui" style="padding:24px 26px;height:392px">
+<div style="background:#272c33;border-radius:10px;padding:11px 16px;font-size:18px">カートに割引コードの欄を付けて。期限切れは断って。テストも書いて</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:28px;color:#6ea8ff;line-height:1.5"><span>↙</span><span>↘</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;font-size:20px;line-height:1.6">
+<div style="border:1px solid #3a424b;border-radius:10px;padding:13px 15px"><b>Claude</b><br><span class="dim">作業場所 A・ブランチ A</span><br>ファイル 3 つ<br><span class="grn">+64</span> <span class="red">-3</span><br><span class="grn">✓ テスト 8 件</span></div>
+<div style="border:1px solid #3a424b;border-radius:10px;padding:13px 15px"><b>Codex</b><br><span class="dim">作業場所 B・ブランチ B</span><br>ファイル 5 つ<br><span class="grn">+128</span> <span class="red">-9</span><br><span class="grn">✓ テスト 11 件</span></div>
+</div>
+<p class="dim" style="margin:14px 0 0;font-size:16px">図の数は例</p>
+</div>
+</div>
+<div class="note"><b>互いのファイルを壊さない。</b>worktree（同じリポジトリを、別のフォルダに取り出した作業場所）が、モデルごとにできる。アプリとブラウザの機能で、Git のプロジェクトだけで使える。</div>
+<div class="foot"><span>出典: 公式の文書「Working with threads」</span><span>5</span></div>
+</section>
+
+<section class="slide" id="s6">
+<h2><span class="tag">実例 2</span>差分の行に赤を入れて直させ、PR まで出す</h2>
+<div class="two" style="grid-template-columns:560px 1fr">
+<div class="ui" style="height:426px;font-size:18px">
+<div style="padding:11px 16px;border-bottom:1px solid #2a3037"><b>Diff</b>　<span class="dim">src/cart.ts</span></div>
+<div style="font-family:Menlo,monospace;font-size:16px;line-height:2.05">
+<div style="padding:0 16px">12　const items = cart.items;</div>
+<div style="padding:0 16px;background:#3b1d1f">13 -return sum(items.map(i =&gt; Math.round(i.yen)));</div>
+<div style="padding:0 16px;background:#173524">13 +const t = sum(items.map(i =&gt; i.yen));</div>
+<div style="padding:0 16px;background:#173524;outline:2px solid #ffb400;outline-offset:-2px">14 +return Math.round(t);</div>
+</div>
+<div style="margin:12px 16px;border:1px solid #ffb400;border-radius:8px;padding:10px 14px"><span class="yel">14 行目へのコメント</span><br>税込みの時も同じ丸めにして</div>
+<div style="margin:22px 16px 0;border:1px solid #3a424b;border-radius:10px;padding:12px 14px;background:#15181c"><span class="chip">cart.ts 14 行目</span> <span class="chip">tax.ts 8 行目</span><br><div style="margin-top:9px">この 2 か所を直して</div></div>
+</div>
+<ol class="st">
+<li>右のパネルで <span class="k">Diff</span> を開く</li>
+<li>気になる<em>行を選んで、コメントを書く</em><small>何か所でもためられる</small></li>
+<li>入力欄から、まとめて 1 回で送る</li>
+<li><span class="k">Git actions</span> でコミットから PR まで出す<small>初めは隠れている。Settings → Appearance → Thread details で出す</small></li>
+<li>目の印を押して、PR を見張らせる<small>自動テストの失敗やコメントで、AI が起きる</small></li>
+</ol>
+</div>
+<div class="note"><b>PR の見張りは 2 分ごと。</b>使うには、GitHub なら <code>gh auth login</code> を先に済ませる。</div>
+<div class="foot"><span>出典: 公式の文書「Diffs」「Source control」</span><span>6</span></div>
+</section>
+
+<section class="slide" id="s7">
+<h2><span class="tag">実例 3</span>動いている画面を指して、「ここを直して」と頼む</h2>
+<div class="two" style="grid-template-columns:600px 1fr">
+<div class="ui" style="height:398px">
+<div style="padding:10px 16px;border-bottom:1px solid #2a3037"><b>Browser</b>　<span class="dim">localhost:3000/cart</span></div>
+<div style="background:#f6f7f9;color:#243447;margin:14px 16px;border-radius:8px;padding:16px 20px;height:206px;font-size:19px">
+<div style="font-weight:700;font-size:22px">カート</div>
+<div style="display:flex;justify-content:space-between;border-bottom:1px solid #d5dbe1;padding:8px 0"><span>ノート 2 冊</span><span>660 円</span></div>
+<div style="display:flex;justify-content:space-between;padding:8px 0"><span>合計</span><span>660 円</span></div>
+<div style="display:flex;justify-content:flex-end;align-items:center;gap:12px"><span style="color:#c8372d;font-weight:700;font-size:17px">ここを指す →</span><span style="background:#c3ccd5;padding:3px 12px;border-radius:4px;font-size:16px;outline:3px solid #ffb400;outline-offset:3px">買う</span></div>
+</div>
+<div style="margin:0 16px;border:1px solid #3a424b;border-radius:10px;padding:12px 14px;background:#15181c;font-size:18px"><span class="chip">「買う」ボタン</span><div style="margin-top:8px">もっと大きく、青くして</div></div>
+</div>
+<ol class="st">
+<li>右のパネルで <span class="k">Browser</span> を開く</li>
+<li>作っている画面のアドレスを開く</li>
+<li>道具の列から、<em>要素を選ぶか、範囲に印を付ける</em><small>選んだ場所が、入力欄に付く</small></li>
+<li>直してほしい事を書いて送る<small>場所を言葉で説明しなくてよい</small></li>
+</ol>
+</div>
+<div class="note"><b>AI も同じブラウザを操作できる。</b>クリックや入力をして、直った事を自分で確かめる。スマホのアプリなら、<span class="k">Device</span> で iOS のシミュレーターや Android のエミュレーターも並べられる。</div>
+<div class="foot"><span>出典: 公式の文書「Built-in browser」「Devices」　画面は例</span><span>7</span></div>
+</section>
+
+<section class="slide" id="s8">
+<h2><span class="tag">実例 4</span>席を離れて、スマホで続きを許可する</h2>
+<div class="two" style="grid-template-columns:1fr 300px;gap:40px">
+<div>
+<ol class="st">
+<li>パソコンで <span class="k">Settings</span> → <span class="k">Sharing &amp; access</span> を開き、サインインして <span class="k">T3 Connect</span> を入れる<small>画面の無いサーバーなら、コマンド <code>t3 up</code></small></li>
+<li>スマホにアプリを入れ、同じアカウントでサインインする<small>つながるパソコンは、自動で出る</small></li>
+<li>通知を出す<small>パソコンで Publish agent activity、スマホで Device Notifications を入れる</small></li>
+<li>許可を求める知らせが来たら、<em>その場で許可するか断る</em></li>
+</ol>
+<table style="font-size:19px"><tbody>
+<tr><th>お金</th><td>つなぐパソコン 3 台まで無料</td></tr>
+<tr><th>別の道</th><td>アカウントなしで、LAN や Tailscale でつなぐ（<code>t3 up --lan</code> → <code>t3 pair</code>）</td></tr>
+</tbody></table>
+</div>
+<div class="ui" style="height:474px;border-radius:34px;border:8px solid #2b3138;padding:22px 16px;font-size:17px">
+<b>在庫の同期を直す</b><br><span class="dim">shop・自宅の Mac</span>
+<div style="background:#272c33;border-radius:12px;padding:10px 12px;margin:16px 0 14px 26px">在庫が合わない。直して</div>
+<p style="margin-bottom:14px">表を 1 つ足すので、次のコマンドを動かします。</p>
+<div style="border:1px solid #3a424b;border-radius:12px;padding:12px">
+<span class="yel" style="font-size:16px">Approval needed</span><br><span style="font-family:Menlo,monospace">npm run migrate</span>
+<span class="btn" style="background:#2f6fed;color:#fff">Allow once</span>
+<span class="btn" style="background:#272c33">Allow session</span>
+<span class="btn" style="background:#4a1d1f;color:#ff9d96">Decline</span></div>
+</div>
+</div>
+<div class="note" style="margin-top:12px"><b>初めの設定のままだと、許可は求められない。</b>許可モードを Supervised か Auto にする（12 枚目）。</div>
+<div class="foot"><span>出典: 公式の文書「Remote access」「Mobile notifications」　画面は例</span><span>8</span></div>
+</section>
+
+<section class="slide" id="s9">
+<h2><span class="tag">実例 5</span>画面を開かず、コマンドだけで使う</h2>
+<pre style="font-size:18px;line-height:1.5;padding:15px 22px"><i># サーバーだけを動かす。画面は開かない（別のターミナルで）</i>
+<u>t3 serve</u>
+
+<i># プロジェクトを登録して、頼む。スレッドの番号が返る</i>
+<u>t3 project add</u> .
+id=$(<u>t3 thread start</u> . "落ちているテストを直して" --worktree main)
+
+<i># 続きを頼み、答えが出るまで待つ</i>
+<u>t3 thread send</u> "$id" "直した所を 3 行で説明して" --wait</pre>
+<div class="two" style="grid-template-columns:1fr 1fr;gap:24px;margin-top:14px">
+<table class="sm"><thead><tr><th colspan="2"><code style="background:none;color:#fff">--wait</code> の終了コード</th></tr></thead><tbody>
+<tr><th>0</th><td>終わった。答えが出る</td></tr>
+<tr><th>1</th><td>失敗した・止められた</td></tr>
+<tr><th>2</th><td>人の答えを待っている</td></tr></tbody></table>
+<table class="sm"><thead><tr><th colspan="2">ほかに使うコマンド</th></tr></thead><tbody>
+<tr><th><code>t3 thread list</code></th><td>頼みごとの一覧</td></tr>
+<tr><th><code>t3 service install</code></th><td>裏で動かし続ける</td></tr>
+<tr><th><code>t3 usage limits</code></th><td>契約の枠の残りを見る</td></tr></tbody></table>
+</div>
+<div class="note" style="margin-top:14px;padding:9px 20px;font-size:21px"><b>途中から画面に切り替えられる。</b>コマンドで頼んだスレッドも、同じサーバーの一覧に出る。</div>
+<div class="foot"><span>出典: 公式の文書「CLI reference」「Outside agents」「Usage」</span><span>9</span></div>
+</section>
+
+<section class="slide" id="s10">
+<h2><span class="tag">実例 6</span>Claude が直し、Codex が見直すスクリプト</h2>
+<pre style="font-size:18px;line-height:1.5;padding:15px 22px">b=fix/cart-total
+
+<i># 1. Claude が、新しいブランチで直してコミットする</i>
+t3 thread start . "カートの合計が 1 円ずれるのを直し、コミットして" \
+  --worktree main --branch $b \
+  --provider <u>claudeAgent</u> --model claude-opus-5-6 --wait &amp;&amp;
+
+<i># 2. うまく終わった時だけ、Codex がそのブランチを見直す</i>
+t3 thread start . "$b を main と比べて、危ない所を挙げて" \
+  --provider <u>codex</u> --model gpt-6.3-astra --wait</pre>
+<table style="margin-top:14px;font-size:19.5px" class="sm2"><tbody>
+<tr><th><code>--worktree main --branch</code></th><td>main から新しい作業場所とブランチを作る。手元のファイルは変わらない</td></tr>
+<tr><th><code>--provider</code></th><td>どの AI にやらせるか。Claude Code は <code>claudeAgent</code> と書く</td></tr>
+<tr><th><code>&amp;&amp;</code></th><td>前が失敗か、人の答え待ちなら、次へ進まない</td></tr>
+</tbody></table>
+<div class="note" style="margin-top:14px;padding:9px 20px;font-size:21px"><b>まだ手元で動かしていない。</b>引数は公式のソースで確かめた。モデルの名前は、契約と版で変わる。</div>
+<div class="foot"><span>出典: v0.1.18 の「Outside agents」と、コマンドのソース</span><span>10</span></div>
+</section>
+
+<section class="slide" id="s11">
+<h2><span class="tag">実例 7</span>時刻や知らせで、自動で走らせる</h2>
+<table style="font-size:20px">
+<thead><tr><th style="width:170px">やり方</th><th style="width:452px">どう設定するか</th><th>頼み方の例</th></tr></thead>
+<tbody>
+<tr><th>決めた時刻<br>に走る</th><td><span class="k">Settings</span> → <span class="k">Scheduled tasks</span><br>時刻と、頼みの文を入れる</td><td><b>毎朝 8 時</b>に「昨日落ちた自動テストの原因を調べて。無ければ何も書かないで」</td></tr>
+<tr><th>知らせが<br>来たら走る</th><td>同じ画面で <span class="k">On webhook</span> を選ぶ<br>出たアドレスを GitHub に登録する（T3 Connect が要る）</td><td><b>PR が開いたら</b>「<code>{{body.pull_request.html_url}}</code> を見直して」<br>条件に <code>body.action</code> が <code>opened</code> と入れる</td></tr>
+<tr><th>何段もの<br>仕事をつなぐ</th><td><span class="k">Settings</span> → <span class="k">Labs</span> → <span class="k">Workflows</span><br>手順を TypeScript で書く。AI に書かせるスキルも在る</td><td><b>リリースの準備</b>——変更をまとめる → 人に「出すか、待つか」を聞く → 答えで進む</td></tr>
+</tbody></table>
+<div class="note"><b>まず「決めた時刻」から試す。</b>設定だけで動き、コードは要らない。Workflows は試験中の機能（Labs）。<br>走る時刻に、パソコンと T3 Code が動いていないといけない。</div>
+<div class="foot"><span>出典: 公式の文書「Project settings」「Workflows」</span><span>11</span></div>
+</section>
+
+<section class="slide" id="s12">
+<h2>始める前に知っておく 5 つ</h2>
+<table style="font-size:21px">
+<thead><tr><th style="width:330px">起きる事</th><th>どうするか</th></tr></thead>
+<tbody>
+<tr><th style="white-space:normal"><em>初めは、何も聞かずに全部やる</em><br>（Full access）</th><td><span class="k">Settings</span> → <span class="k">Threads</span> → <span class="k">New threads</span> → <span class="k">Permissions</span> を変える。<br>Supervised は、コマンドとファイルの変更のたびに聞く。Auto は、危ない時だけ聞く</td></tr>
+<tr><th style="white-space:normal">新しい作業場所で、動かない</th><td><code>node_modules</code> や <code>.env.local</code> は、Git が持たないので入らない。<br>準備のコマンドを <code>t3.json</code> の <code>runOnWorktreeCreate</code> に書く</td></tr>
+<tr><th style="white-space:normal">パソコンが眠ると止まる</th><td>スマホで続ける間は、眠らせない。ノートパソコンのふたを閉じない</td></tr>
+<tr><th style="white-space:normal">使い方の記録が送られる</th><td>頼みの文とコードは入らない。<br><span class="k">Settings</span> → <span class="k">General</span> → <span class="k">Privacy &amp; telemetry</span> を Off にすると止まる</td></tr>
+<tr><th style="white-space:normal">Claude の契約の決まりが動く</th><td>T3 Code の公式の FAQ は、Claude の契約で「使える」と書く。<br>Anthropic が T3 Code を名指しで認めた文は、見つからなかった</td></tr>
+</tbody></table>
+<div class="foot"><span>出典: 公式の文書「Permission modes」「t3.json」「Telemetry」「FAQ」・Claude ヘルプ・使った人の報告（DEV Community 2026-12-28）</span><span>12</span></div>
+</section>
+
+<section class="slide" id="s13">
+<h2>まとめ——2 つ以上の AI を並べて使うなら、試す価値が在る</h2>
+<div class="two" style="grid-template-columns:1fr 1fr;gap:28px">
+<div class="qa" style="margin:0;border-color:#3979c9"><strong style="font-size:25px">向く人</strong>
+<p>・Claude と Codex を使い分けている<br>・何本も並べて、どれが待っているか見失う<br>・席を離れても、仕事を進めたい<br>・スクリプトから AI に頼みたい</p></div>
+<div class="qa" style="margin:0"><strong style="font-size:25px">急がなくてよい人</strong>
+<p>・Claude だけで足りている<br>　並べて見る agent view と、スマホから続ける<br>　Remote Control が、Claude Code に在る</p></div>
+</div>
+<p style="margin:24px 0 10px;font-size:25px"><b>最初の 30 分でやる事</b></p>
+<table><tbody>
+<tr><th>1</th><td><code>npx t3@latest</code> で、入れずに 1 回だけ開く</td></tr>
+<tr><th>2</th><td>許可モード（Permissions）を Supervised にする</td></tr>
+<tr><th>3</th><td>小さい直しを 1 つ頼み、<span class="k">Diff</span> の行にコメントして直させる</td></tr>
+<tr><th>4</th><td>Shift で 2 つの AI を選び、同じ頼みの答えを見比べる</td></tr>
+</tbody></table>
+<div class="foot"><span>出典: 公式の文書 github.com/pingdotgg/t3code/tree/v0.1.18/docs/user・Claude Code の文書「Agent view」「Remote Control」</span><span>13</span></div>
+</section>
+
+</body>
+</html>
